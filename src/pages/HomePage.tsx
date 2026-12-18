@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { OrbitHero } from "@/components/ui/OrbitHero";
 import { AuthNav } from "@/components/ui/AuthNav";
 
@@ -8,19 +8,19 @@ const HERO_CARDS = [
   { src: "/work/material-study.jpg", label: "Material study", ratio: 1, href: "/work" },
 ];
 
-export default function Home() {
+export function HomePage() {
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100">
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#09090b]/75 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6 lg:px-12">
           <Link
-            href="/"
+            to="/"
             className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-white"
           >
             useplanes
           </Link>
           <nav className="flex items-center gap-6 text-xs text-zinc-400">
-            <Link href="/work" className="transition-colors hover:text-white">
+            <Link to="/work" className="transition-colors hover:text-white">
               Work
             </Link>
             <AuthNav />
@@ -70,8 +70,8 @@ export default function Home() {
                 Drop-in React component
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                Pure CSS 3D transforms and requestAnimationFrame—no heavy WebGL
-                bundle required to ship crisp product visuals.
+                Pure CSS 3D transforms and requestAnimationFrame—bundled fast
+                with Vite and React.
               </p>
             </div>
           </div>

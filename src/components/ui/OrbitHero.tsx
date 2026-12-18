@@ -1,7 +1,5 @@
-"use client";
-
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 
 export interface OrbitCard {
   src: string;
@@ -58,7 +56,6 @@ export function OrbitHero({
     [cards]
   );
 
-  // Subtle continuous orbital rotation when not paused and multiple cards exist
   useEffect(() => {
     if (isPaused || safeCards.length <= 1) return;
 
@@ -104,7 +101,6 @@ export function OrbitHero({
     <section
       className={`relative min-h-[92vh] w-full overflow-hidden bg-[#09090b] text-zinc-100 flex items-center ${className}`}
     >
-      {/* Subtle architectural studio lighting & hairline grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -124,7 +120,6 @@ export function OrbitHero({
       />
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-6 py-20 lg:grid-cols-12 lg:gap-8 lg:px-12">
-        {/* Left column: Editorial headline & CTA */}
         <div className="flex flex-col items-start lg:col-span-5">
           <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-400">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
@@ -143,7 +138,7 @@ export function OrbitHero({
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <Link
-              href={primaryHref}
+              to={primaryHref}
               className="group inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-medium text-zinc-950 transition-all duration-200 hover:bg-amber-300 hover:shadow-[0_0_30px_rgba(252,211,77,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <span>{primaryLabel}</span>
@@ -165,7 +160,7 @@ export function OrbitHero({
 
             {secondaryLabel && secondaryHref && (
               <Link
-                href={secondaryHref}
+                to={secondaryHref}
                 className="inline-flex items-center rounded-full border border-white/15 px-5 py-3.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/30 hover:bg-white/[0.04]"
               >
                 {secondaryLabel}
@@ -173,9 +168,8 @@ export function OrbitHero({
             )}
           </div>
 
-          {/* Interactive Orbit Plane Selector */}
           {safeCards.length > 1 && (
-            <div className="mt-12 flex flex-wrap items-center gap-2 border-t border-white/10 pt-6 w-full max-w-md">
+            <div className="mt-12 flex w-full max-w-md flex-wrap items-center gap-2 border-t border-white/10 pt-6">
               <span className="mr-2 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
                 Planes
               </span>
@@ -189,7 +183,7 @@ export function OrbitHero({
                       setIsPaused(true);
                       focusCard(idx);
                     }}
-                    className={`rounded-full px-3 py-1 font-mono text-xs transition-all ${
+                    className={`rounded-full px-3 py-1 font-mono text-xs transition-all cursor-pointer ${
                       isActive
                         ? "bg-white/15 text-white ring-1 ring-white/25"
                         : "text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300"
@@ -203,7 +197,6 @@ export function OrbitHero({
           )}
         </div>
 
-        {/* Right column: 3D Orbital Stage */}
         <div
           ref={stageRef}
           onPointerMove={handlePointerMove}
@@ -212,7 +205,6 @@ export function OrbitHero({
           className="relative flex h-[430px] w-full items-center justify-center sm:h-[520px] lg:col-span-7 lg:h-[580px]"
           style={{ perspective: "1400px" }}
         >
-          {/* Tilted Orbital Ring Guide */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute h-[320px] w-[320px] rounded-full border border-white/[0.08] sm:h-[440px] sm:w-[440px] lg:h-[500px] lg:w-[500px]"
@@ -234,7 +226,6 @@ export function OrbitHero({
             }}
           />
 
-          {/* Orbital Cards */}
           <div
             className="relative flex h-full w-full items-center justify-center"
             style={{ transformStyle: "preserve-3d" }}
@@ -245,22 +236,24 @@ export function OrbitHero({
               const theta =
                 count === 1 ? 0 : orbitAngle + (idx / count) * Math.PI * 2;
 
-              // Elliptical orbital coordinates
               const radiusX = count === 1 ? 0 : 175;
               const radiusZ = count === 1 ? 0 : 120;
               const x = Math.sin(theta) * radiusX + tilt.x * 18;
               const z = Math.cos(theta) * radiusZ;
-              const y = Math.sin(theta * 2) * (count === 1 ? 0 : 14) + tilt.y * 14;
+              const y =
+                Math.sin(theta * 2) * (count === 1 ? 0 : 14) + tilt.y * 14;
 
-              // Depth normalization [0..1]
               const depth = count === 1 ? 1 : (z + radiusZ) / (2 * radiusZ);
               const scale = count === 1 ? 1 : 0.72 + depth * 0.28;
               const opacity = count === 1 ? 1 : 0.48 + depth * 0.52;
               const zIndex = Math.round(depth * 100);
 
-              // Compute responsive card width from aspect ratio so portrait & landscape feel balanced
-              const baseWidth = ratio >= 1.2 ? 340 : ratio >= 0.95 ? 275 : 235;
-              const rotateY = count === 1 ? tilt.x * 8 : Math.sin(theta) * -14 + tilt.x * 6;
+              const baseWidth =
+                ratio >= 1.2 ? 340 : ratio >= 0.95 ? 275 : 235;
+              const rotateY =
+                count === 1
+                  ? tilt.x * 8
+                  : Math.sin(theta) * -14 + tilt.x * 6;
               const rotateX = count === 1 ? tilt.y * -6 : tilt.y * -5;
 
               const cardInner = (
@@ -277,13 +270,11 @@ export function OrbitHero({
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
 
-                  {/* Specular top highlight */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-white/[0.06]"
                   />
 
-                  {/* Card metadata bar */}
                   <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-[10px] text-amber-300/90">
@@ -321,7 +312,7 @@ export function OrbitHero({
                   }}
                 >
                   {card.href ? (
-                    <Link href={card.href} className="block">
+                    <Link to={card.href} className="block">
                       {cardInner}
                     </Link>
                   ) : (

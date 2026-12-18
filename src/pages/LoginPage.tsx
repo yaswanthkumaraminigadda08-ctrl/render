@@ -1,14 +1,11 @@
-"use client";
-
 import React, { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "@/lib/supabase";
 
 type AuthMode = "signin" | "signup" | "magic";
 
-export default function LoginPage() {
-  const router = useRouter();
+export function LoginPage() {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<AuthMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,11 +20,10 @@ export default function LoginPage() {
     setGoogleLoading(true);
 
     try {
-      const supabase = createClient();
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: window.location.origin,
         },
       });
 
@@ -48,9 +44,6 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const supabase = createClient();
-      const origin = window.location.origin;
-
       if (mode === "signin") {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
@@ -60,14 +53,13 @@ export default function LoginPage() {
           setError(signInError.message);
           return;
         }
-        router.push("/");
-        router.refresh();
+        navigate("/");
       } else if (mode === "signup") {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: `${origin}/auth/callback`,
+            emailRedirectTo: window.location.origin,
           },
         });
         if (signUpError) {
@@ -75,8 +67,7 @@ export default function LoginPage() {
           return;
         }
         if (data.session) {
-          router.push("/");
-          router.refresh();
+          navigate("/");
         } else {
           setMessage(
             "Check your inbox for a confirmation link to finish creating your account."
@@ -86,7 +77,7 @@ export default function LoginPage() {
         const { error: otpError } = await supabase.auth.signInWithOtp({
           email,
           options: {
-            emailRedirectTo: `${origin}/auth/callback`,
+            emailRedirectTo: window.location.origin,
           },
         });
         if (otpError) {
@@ -104,7 +95,6 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[#09090b] text-zinc-100">
-      {/* Studio ambient lighting & grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
@@ -126,13 +116,13 @@ export default function LoginPage() {
       <header className="relative z-10 border-b border-white/[0.06] bg-[#09090b]/80 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6 lg:px-12">
           <Link
-            href="/"
+            to="/"
             className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-white"
           >
             useplanes
           </Link>
           <Link
-            href="/"
+            to="/"
             className="font-mono text-xs text-zinc-400 transition-colors hover:text-white"
           >
             ← Back to home
@@ -163,18 +153,13 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Continue with Google */}
           <button
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading || googleLoading}
             className="mb-5 flex w-full items-center justify-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-medium text-white transition-colors hover:border-white/30 hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 fill="#EA4335"
                 d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12Z"
@@ -205,7 +190,6 @@ export default function LoginPage() {
             <div className="h-px flex-1 bg-white/10" />
           </div>
 
-          {/* Mode tabs */}
           <div className="mb-6 grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-1 font-mono text-[11px]">
             {(
               [

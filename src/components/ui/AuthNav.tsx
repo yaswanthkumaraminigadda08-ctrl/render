@@ -8,6 +8,11 @@ export function AuthNav() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    if (!supabase) {
+      setLoaded(true);
+      return;
+    }
+
     supabase.auth.getUser().then(({ data }) => {
       setEmail(data.user?.email ?? null);
       setLoaded(true);
@@ -24,6 +29,7 @@ export function AuthNav() {
   }, []);
 
   const handleSignOut = async () => {
+    if (!supabase) return;
     await supabase.auth.signOut();
     setEmail(null);
     navigate("/");

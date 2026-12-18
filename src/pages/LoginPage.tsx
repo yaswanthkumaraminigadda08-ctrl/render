@@ -19,6 +19,14 @@ export function LoginPage() {
     setMessage(null);
     setGoogleLoading(true);
 
+    if (!supabase) {
+      setError(
+        "Supabase environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY) are missing."
+      );
+      setGoogleLoading(false);
+      return;
+    }
+
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -42,6 +50,14 @@ export function LoginPage() {
     setError(null);
     setMessage(null);
     setLoading(true);
+
+    if (!supabase) {
+      setError(
+        "Supabase environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY) are missing."
+      );
+      setLoading(false);
+      return;
+    }
 
     try {
       if (mode === "signin") {
